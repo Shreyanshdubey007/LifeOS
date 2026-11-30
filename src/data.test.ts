@@ -1,0 +1,1 @@
+import{describe,it,expect}from'vitest';import{ics,seed}from'./data';describe('LifeOS data',()=>{it('provides initial task structure',()=>expect(seed.tasks.length).toBeGreaterThan(0));it('exports a calendar',()=>expect(ics(seed.tasks)).toContain('BEGIN:VCALENDAR'))});
