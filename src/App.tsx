@@ -107,6 +107,7 @@ const toggleSubtask=(taskId:string,index:number)=>mutate(s=>({...s,tasks:s.tasks
 const deleteTask=(id:string)=>mutate(s=>({...s,tasks:s.tasks.filter(t=>t.id!==id)}),'Task deleted · Undo available');const addTask=(title=taskDraft.title,due=taskDraft.due,priority=taskDraft.priority,category=taskDraft.category)=>{if(!title.trim())return notify('Enter a task title');mutate(s=>({...s,tasks:[{id:uid(),title:title.trim(),due,priority,done:false,category,subtasks:taskDraft.subtasks.split('\n').map(s=>s.trim()).filter(Boolean),repeat:taskDraft.repeat,created:today()},...s.tasks]}),'Task created');setModal('');setTaskDraft({title:'',due:today()+'T18:00',priority:'medium',category:'Personal',repeat:'none',subtasks:''})};
 const bulk=(mode:'done'|'delete')=>{mutate(s=>({...s,tasks:mode==='done'?s.tasks.map(t=>selected.includes(t.id)?{...t,done:true}:t):s.tasks.filter(t=>!selected.includes(t.id))}),`${selected.length} tasks updated`);setSelected([])};
 
+
 const signInWithGoogle = async () => {
   if (!supabase) {
     setAuthError('Supabase is not configured.');
@@ -117,16 +118,21 @@ const signInWithGoogle = async () => {
   setAuthError('');
 
   try {
+    const redirectURL = new URL(
+      import.meta.env.BASE_URL,
+      window.location.origin
+    ).href;
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href,
+        redirectTo: redirectURL,
         scopes: 'email profile'
       }
     });
 
     if (error) {
-      setAuthError(error.message);
+      throw error;
     }
   } catch (error) {
     setAuthError(
@@ -138,6 +144,7 @@ const signInWithGoogle = async () => {
     setBusy(false);
   }
 };
+
 const handleAuth=async()=>{if(!supaUrl||!supaKey){setAuthError('Supabase is not configured yet. You can explore in demo mode.');return}setBusy(true);setAuthError('');const{error}=signup?await supabase!.auth.signUp({email,password}):await supabase!.auth.signInWithPassword({email,password});setBusy(false);if(error)setAuthError(error.message);else if(signup)setAuthError('Check your email to confirm your account.');else setAuth(false)};
 
 const aiCall = async (mode: string, text = aiInput) => {
