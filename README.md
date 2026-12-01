@@ -6,10 +6,9 @@
 
 | Full Name | Roll Number |
 |---|---|
-| [Team Member 1 Full Name] | [Roll Number] |
-| [Team Member 2 Full Name] | [Roll Number] |
-| [Team Member 3 Full Name] | [Roll Number] |
-| [Team Member 4 Full Name] | [Roll Number] |
+| Shreyansh Dubey | 590024664 |
+| Vedansh Pandey | 590025371 |
+| Vipransh Sharma | 590022121 |
 
 **Faculty GitHub Username:** `Yogeshrathia07`
 
