@@ -152,6 +152,7 @@ const signInWithGoogle = async () => {
 
 const handleAuth=async()=>{if(!supaUrl||!supaKey){setAuthError('Supabase is not configured yet. You can explore in demo mode.');return}setBusy(true);setAuthError('');const{error}=signup?await supabase!.auth.signUp({email,password}):await supabase!.auth.signInWithPassword({email,password});setBusy(false);if(error)setAuthError(error.message);else if(signup)setAuthError('Check your email to confirm your account.');else setAuth(false)};
 
+
 const aiCall = async (mode: string, text = aiInput) => {
   if (!text.trim() && mode === 'parse') return;
 
@@ -160,9 +161,32 @@ const aiCall = async (mode: string, text = aiInput) => {
   setAiPreview([]);
 
   try {
+    // Check that Supabase is configured.
+    if (!supabase) {
+      throw new Error(
+        'Supabase is not configured. Please contact the administrator.'
+      );
+    }
+
+    // Retrieve the currently authenticated user's session.
+    const { data, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError || !data.session?.access_token) {
+      throw new Error(
+        'Your login session is missing or expired. Please sign in again.'
+      );
+    }
+
+    const accessToken = data.session.access_token;
+
+    // Send the authenticated AI request to Render.
     const response = await fetch(apiEndpoint('/api/ai'), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      },
       body: JSON.stringify({
         mode,
         text,
@@ -171,9 +195,26 @@ const aiCall = async (mode: string, text = aiInput) => {
       })
     });
 
+    // Handle unexpected HTML responses gracefully.
+    const contentType = response.headers.get('content-type') || '';
+
+    if (!contentType.includes('application/json')) {
+      throw new Error(
+        'The LifeOS AI server returned an unexpected response. ' +
+        'Please try again shortly.'
+      );
+    }
+
     const result = await response.json();
 
     if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error(
+          'Your authentication could not be verified. ' +
+          'Please sign out and sign in again.'
+        );
+      }
+
       throw new Error(result.error || 'AI is unavailable.');
     }
 
@@ -229,6 +270,7 @@ const aiCall = async (mode: string, text = aiInput) => {
     setBusy(false);
   }
 };
+
 
 const updateAIPreview = (
   id: string,
