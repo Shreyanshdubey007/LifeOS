@@ -720,6 +720,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`LifeOS API listening on ${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`LifeOS API listening on port ${PORT}`);
 });
