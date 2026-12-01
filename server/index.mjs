@@ -682,16 +682,20 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    if (url.pathname === '/api/ai' && req.method === 'POST') {
-      return await handleAI(req, res);
-    }
 
-    if (
-      url.pathname === '/api/ai/image' &&
-      req.method === 'POST'
-    ) {
-      return await handleImageAI(req, res);
-    }
+if (url.pathname === '/api/ai' && req.method === 'POST') {
+  await verifyLifeOSUser(req);
+  return await handleAI(req, res);
+}
+
+if (
+  url.pathname === '/api/ai/image' &&
+  req.method === 'POST'
+) {
+  await verifyLifeOSUser(req);
+  return await handleImageAI(req, res);
+}
+
 
     if (url.pathname === '/api/google/connect') {
       return handleGoogleConnect(req, res);

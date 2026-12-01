@@ -1,4 +1,8 @@
 import{useEffect,useMemo,useRef,useState}from'react';import{Activity,ArrowDownRight,ArrowRight,ArrowUpRight,Bell,BookOpen,CalendarDays,Check,CheckCheck,ChevronDown,ChevronLeft,ChevronRight,Cloud,Download,Filter,Flame,Grid2X2,Inbox,LayoutDashboard,LayoutGrid,Menu,MoreHorizontal,Moon,Plus,Search,Settings,ShieldCheck,Sparkles,Sun,Trash2,Upload,Wallet,WifiOff,X}from'lucide-react';import{Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis}from'recharts';import{createClient, type SupabaseClient}from'@supabase/supabase-js';import{download,ics,load,today,uid,nextOccurrence,type Priority,type Store,type Task}from'./data';
+const API_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/$/, '');
+const apiEndpoint = (path: string) => `${API_URL}${path}`;
 const nav=[{label:'Overview',icon:LayoutDashboard,group:'WORKSPACE'},{label:'My tasks',icon:CheckCheck},{label:'Calendar',icon:CalendarDays},{label:'Habits & goals',icon:Flame},{label:'Notes',icon:BookOpen},{label:'Finances',icon:Wallet,group:'LIFE MANAGEMENT'},{label:'Renewals & care',icon:ShieldCheck},{label:'Weekly review',icon:Activity},{label:'AI assistant',icon:Sparkles,group:'TOOLS'},{label:'Settings',icon:Settings}];
 const fmt=(d:string)=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});const money=(n:number)=>'₹'+n.toLocaleString('en-IN');const week=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const supaUrl=import.meta.env.VITE_SUPABASE_URL;const supaKey=import.meta.env.VITE_SUPABASE_ANON_KEY;const supabase:SupabaseClient|null=supaUrl&&supaKey?createClient(supaUrl,supaKey):null;
@@ -156,7 +160,7 @@ const aiCall = async (mode: string, text = aiInput) => {
   setAiPreview([]);
 
   try {
-    const response = await fetch('/api/ai', {
+    const response = await fetch(apiEndpoint('/api/ai'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -285,7 +289,7 @@ const saveAITasks = () => {
   setAiOutput('Tasks successfully added to your workspace.');
 };
 const startVoice=()=>{const Speech=(window as unknown as {SpeechRecognition?:new()=>any;webkitSpeechRecognition?:new()=>any}).SpeechRecognition||(window as unknown as {webkitSpeechRecognition?:new()=>any}).webkitSpeechRecognition;if(!Speech)return notify('Voice input is not supported in this browser');const rec=new Speech();rec.lang='en-IN';rec.onresult=(e:any)=>setAiInput(v=>[v,e.results[0][0].transcript].filter(Boolean).join(' '));rec.onerror=()=>notify('Voice recognition failed');rec.start()};
-const scanScreenshot=async(f?:File)=>{if(!f)return;if(!f.type.startsWith('image/')||f.size>4*1024*1024)return notify('Choose an image smaller than 4 MB');setBusy(true);try{const image=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read image'));r.readAsDataURL(f)});const response=await fetch('/api/ai/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image})});const j=await response.json();if(!response.ok)throw Error(j.error||'Screenshot analysis failed');if(!Array.isArray(j.tasks)||!j.tasks.length){setAiOutput(j.result||'No tasks detected');return}mutate(s=>({...s,tasks:[...j.tasks.filter((t:any)=>typeof t.title==='string'&&t.title.trim()).slice(0,15).map((t:any)=>({id:uid(),title:t.title.slice(0,180),due:typeof t.due==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.due)?t.due:today()+'T18:00',priority:['low','medium','high'].includes(t.priority)?t.priority:'medium',done:false,category:'Screenshot',subtasks:[],repeat:'none',created:today()})),...s.tasks]}),'Tasks extracted from screenshot');setAiOutput(`${j.tasks.length} tasks detected. Review their dates and priorities.`)}catch(e){setAiOutput((e as Error).message)}finally{setBusy(false)}};
+const scanScreenshot=async(f?:File)=>{if(!f)return;if(!f.type.startsWith('image/')||f.size>4*1024*1024)return notify('Choose an image smaller than 4 MB');setBusy(true);try{const image=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(Error('Could not read image'));r.readAsDataURL(f)});const response=await fetch(apiEndpoint('/api/ai/image'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image})});const j=await response.json();if(!response.ok)throw Error(j.error||'Screenshot analysis failed');if(!Array.isArray(j.tasks)||!j.tasks.length){setAiOutput(j.result||'No tasks detected');return}mutate(s=>({...s,tasks:[...j.tasks.filter((t:any)=>typeof t.title==='string'&&t.title.trim()).slice(0,15).map((t:any)=>({id:uid(),title:t.title.slice(0,180),due:typeof t.due==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.due)?t.due:today()+'T18:00',priority:['low','medium','high'].includes(t.priority)?t.priority:'medium',done:false,category:'Screenshot',subtasks:[],repeat:'none',created:today()})),...s.tasks]}),'Tasks extracted from screenshot');setAiOutput(`${j.tasks.length} tasks detected. Review their dates and priorities.`)}catch(e){setAiOutput((e as Error).message)}finally{setBusy(false)}};
 
 const sendBrevoTest = async () => {
   if (!supabase) {
@@ -302,7 +306,7 @@ const sendBrevoTest = async () => {
       throw new Error('Please sign in before sending a test email.');
     }
 
-    const response = await fetch('/api/brevo/test', {
+    const response = await 	fetch(apiEndpoint('/api/brevo/test'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -510,7 +514,7 @@ const settingsPage=<>{title('Make LifeOS yours.','A workspace that feels like yo
     {busy ? 'Sending...' : 'Send test email'}
   </button>
 </div>
-<div className="setting-row"><div><strong>Gmail integration</strong><small>Requires Google OAuth and configured backend credentials.</small></div><button className="outline" onClick={()=>window.location.href='/api/google/connect'}><Cloud size={15}/> Connect Gmail</button></div></section><section className="panel settings-panel"><h2>Account & cloud</h2><div className="setting-row"><div><strong>{user||'Demo workspace'}</strong><small>{user?'Signed in with Supabase':'Local-first demo mode. Connect Supabase for accounts.'}</small></div><button className="outline" onClick={()=>user?supabase?.auth.signOut().then(()=>{setUser('');localStorage.removeItem('lifeos-cloud-loaded')}):setAuth(true)}>{user?'Sign out':'Sign in'}</button></div></section></>;
+<div className="setting-row"><div><strong>Gmail integration</strong><small>Requires Google OAuth and configured backend credentials.</small></div><button className="outline" onClick={()=>	window.location.href=apiEndpoint('/api/google/connect')}><Cloud size={15}/> Connect Gmail</button></div></section><section className="panel settings-panel"><h2>Account & cloud</h2><div className="setting-row"><div><strong>{user||'Demo workspace'}</strong><small>{user?'Signed in with Supabase':'Local-first demo mode. Connect Supabase for accounts.'}</small></div><button className="outline" onClick={()=>user?supabase?.auth.signOut().then(()=>{setUser('');localStorage.removeItem('lifeos-cloud-loaded')}):setAuth(true)}>{user?'Sign out':'Sign in'}</button></div></section></>;
 const results=query.trim()?store.tasks.filter(t=>t.title.toLowerCase().includes(query.toLowerCase())).slice(0,5):[];
 if (!authReady) {
   return (
