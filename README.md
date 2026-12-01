@@ -1,3 +1,24 @@
+# LifeOS — AI-Assisted Personal Life Operating System
+
+## Project submission details
+
+**Group Number:** [Your Group Number]
+
+| Full Name | Roll Number |
+|---|---|
+| [Team Member 1 Full Name] | [Roll Number] |
+| [Team Member 2 Full Name] | [Roll Number] |
+| [Team Member 3 Full Name] | [Roll Number] |
+| [Team Member 4 Full Name] | [Roll Number] |
+
+**Faculty GitHub Username:** `Yogeshrathia07`
+
+---
+
+## About LifeOS
+
+LifeOS is an AI-assisted personal life operating system designed to help users organize tasks, deadlines, schedules, habits, finances, reminders, and everyday responsibilities through a unified web application.
+
 # LifeOS
 
 A responsive React + TypeScript personal life dashboard inspired by the user's Romer SaaS Dashboard references. Uses Playfair Display, Alata, Source Code Pro, and a dark/sage editorial visual system.
