@@ -5,6 +5,7 @@ const supaUrl=import.meta.env.VITE_SUPABASE_URL;const supaKey=import.meta.env.VI
 export default function App(){const[store,setStore]=useState<Store>(load);const[page,setPage]=useState('Overview');const [auth, setAuth] = useState(true);
 const [authReady, setAuthReady] = useState(false);
 const [notificationsOpen, setNotificationsOpen] = useState(false);
+const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
 type AITaskPreview = {
   id: string;
@@ -341,7 +342,7 @@ const carePage=<>{title('The details, taken care of.','Renewals, warranties, and
 const habitsPage=<>{title('Consistency is a quiet superpower.','Make progress through the little things you do each day.')}<div className="toolbar"><button className="primary" onClick={()=>setModal('habit')}><Plus size={16}/> New habit</button><button className="outline" onClick={()=>setModal('note')}><Plus size={16}/> New goal</button></div><div className="cards-grid">{store.habits.map(h=><section className="panel habit-card" key={h.id}><div className="panel-head"><h2>{h.title}</h2><Flame size={19} className="mint"/></div><div className="heatmap">{Array.from({length:35},(_,i)=>{const d=new Date();d.setDate(d.getDate()-34+i);const key=d.toISOString().slice(0,10);return <button title={key} aria-label={`Toggle ${h.title} on ${key}`} className={h.days.includes(key)?'active':''} key={key} onClick={()=>mutate(s=>({...s,habits:s.habits.map(x=>x.id===h.id?{...x,days:x.days.includes(key)?x.days.filter(v=>v!==key):[...x.days,key]}:x)}))}/>})}</div><div className="habit-footer"><span>{h.days.length} completed days</span><button className="outline" onClick={()=>mutate(s=>({...s,habits:s.habits.map(x=>x.id===h.id?{...x,days:x.days.includes(today())?x.days.filter(d=>d!==today()):[...x.days,today()]}:x)}))}>{h.days.includes(today())?'Undo today':'Mark today'}</button></div></section>)}</div><section className="panel"><div className="panel-head"><h2>Your goals</h2></div>{store.notes.filter(n=>n.kind==='Goal').map(n=><div className="data-row" key={n.id}><div><strong>{n.title}</strong><small>{n.body}</small></div><button className="icon-button" onClick={()=>mutate(s=>({...s,notes:s.notes.filter(x=>x.id!==n.id)}))}><Trash2 size={15}/></button></div>)}</section></>;
 const notesPage=<>{title('A place for your thoughts.','Ideas, plans, and everything worth keeping.')}<div className="toolbar"><button className="primary" onClick={()=>setModal('note')}><Plus size={16}/> New note</button></div><div className="cards-grid">{store.notes.map(n=><section className="panel note-card" key={n.id}><div className="eyebrow">{n.kind.toUpperCase()}</div><h2>{n.title}</h2><p>{n.body}</p><button className="icon-button" aria-label="Delete note" onClick={()=>mutate(s=>({...s,notes:s.notes.filter(x=>x.id!==n.id)}))}><Trash2 size={15}/></button></section>)}</div></>;
 const reviewPage=<>{title('Look back. Move forward.','A weekly reflection on progress, momentum, and balance.')}<div className="metrics three"><div className="metric"><div className="metric-label">COMPLETION RATE</div><div className="metric-value">{progress}%</div></div><div className="metric"><div className="metric-label">TASKS COMPLETED</div><div className="metric-value">{completed}</div></div><div className="metric"><div className="metric-label">HABITS TRACKED</div><div className="metric-value">{store.habits.length}</div></div></div><section className="panel"><div className="panel-head"><div><div className="eyebrow">WEEKLY REFLECTION</div><h2>What moved forward?</h2></div><button className="outline" onClick={()=>aiCall('review','Summarize my week')}>{busy?'Thinking…':'Generate AI review'} <Sparkles size={15}/></button></div><p>{completed} tasks completed, {overdue.length} overdue, and {store.habits.length} habits being tracked. Use the AI review for a more detailed reflection.</p>{aiOutput&&<div className="ai-result">{aiOutput}</div>}</section></>;
-const aiPage=<>{title('A little help, right on time.','Let your assistant take the friction out of everyday planning.')}<section className="panel ai-panel"><div className="ai-star"><Sparkles size={25}/></div><div className="eyebrow">LIFEOS INTELLIGENCE</div><h2>What can I help you untangle?</h2><p>Paste an email, describe your day, or type a messy thought. Your assistant will help turn it into a plan.</p><textarea value={aiInput} onChange={e=>setAiInput(e.target.value)} placeholder="e.g. Pay rent Friday high, prepare for exam next week, and schedule a dentist appointment…" rows={5}/><div className="ai-input-tools"><button className="outline" onClick={startVoice} type="button">🎙 Voice input</button><label className="outline file-label">📷 Screenshot to tasks<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{scanScreenshot(e.target.files?.[0]);e.target.value=''}}/></label></div><div className="ai-actions"><button className="primary" disabled={busy} onClick={()=>aiCall('parse')}>{busy?'Working…':'Extract tasks'} <ArrowRight size={15}/></button><button className="outline" disabled={busy} onClick={()=>aiCall('breakdown')}>Break into steps</button><button className="outline" disabled={busy} onClick={()=>aiCall('suggest','What should I do now?')}>What next?</button><button className="outline" disabled={busy} onClick={()=>aiCall('reschedule','Reschedule overdue tasks')}>Reschedule advice</button></div>
+const aiPage=<>{title('A little help, right on time.','Let your assistant take the friction out of everyday planning.')}<section className="panel ai-panel"><div className="ai-star"><Sparkles size={25}/></div><div className="eyebrow">LIFEOS INTELLIGENCE</div><h2>What can I help you untangle?</h2><p>Paste an email, describe your day, or type a messy thought. Your assistant will help turn it into a plan.</p><textarea value={aiInput} onChange={e=>setAiInput(e.target.value)} placeholder="e.g. Pay rent Friday high, prepare for exam next week, and schedule a dentist appointment…" rows={5}/><div className="ai-actions"><button className="primary" disabled={busy} onClick={()=>aiCall('parse')}>{busy?'Working…':'Extract tasks'} <ArrowRight size={15}/></button><button className="outline" disabled={busy} onClick={()=>aiCall('breakdown')}>Break into steps</button><button className="outline" disabled={busy} onClick={()=>aiCall('suggest','What should I do now?')}>What next?</button><button className="outline" disabled={busy} onClick={()=>aiCall('reschedule','Reschedule overdue tasks')}>Reschedule advice</button></div>
 {aiOutput && (
   <div className="ai-result">{aiOutput}</div>
 )}
@@ -521,7 +522,14 @@ if (!authReady) {
   );
 }
 
-return <div className="app-shell"><aside className={'sidebar '+(sidebar?'open':'')}><div className="brand"><div className="brand-mark"><span>L</span><i/></div><span>Life<span className="brand-os">OS</span><small>YOUR SPACE, SIMPLIFIED.</small></span><button className="mobile-close icon-button" onClick={()=>setSidebar(false)}><X size={20}/></button></div><div className="workspace-pill"><span className="workspace-icon"><Grid2X2 size={16}/></span><div><strong>Personal workspace</strong><small>Free plan · Your world</small></div><ChevronDown size={15}/></div><nav>{nav.map((n,i)=><div key={n.label}>{n.group&&<div className="nav-group">{n.group}</div>}<button className={'nav-link '+(page===n.label?'active':'')} onClick={()=>{setPage(n.label);setSidebar(false);setQuery('')}}><n.icon size={17} strokeWidth={1.8}/><span>{n.label}</span>{i===1&&<small>{store.tasks.filter(t=>!t.done).length}</small>}</button></div>)}</nav><div className="sidebar-bottom"><div className="sidebar-tip"><div className="tip-icon"><Sparkles size={18}/></div><strong>Make the most of today.</strong><p>A little clarity goes a long way.</p><button onClick={()=>setPage('AI assistant')}>Ask LifeOS <ArrowRight size={13}/></button></div><button className="profile" onClick={()=>setAuth(true)}><span className="avatar">{user?user[0].toUpperCase():'L'}</span><span><strong>{user?user.split('@')[0]:'Your workspace'}</strong><small>{user?'Connected account':'Local demo mode'}</small></span><MoreHorizontal size={18}/></button></div></aside>{sidebar&&<div className="mobile-overlay" onClick={()=>setSidebar(false)}/>}<div className="main-wrap"><header className="topbar"><div className="topbar-left"><button className="mobile-menu icon-button" onClick={()=>setSidebar(true)}><Menu size={21}/></button><span className="breadcrumb">WORKSPACE</span><ChevronRight size={13}/><span>{page}</span></div><div className="topbar-right"><div className="search-wrap"><Search size={16}/><input aria-label="Search all tasks" placeholder="Search your space..." value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){setPage('My tasks');setFilter('all')}}}/><kbd>⌘ K</kbd>{results.length>0&&page!=='My tasks'&&<div className="search-results">{results.map(t=><button key={t.id} onClick={()=>{setPage('My tasks');setQuery(t.title)}}>{t.title}</button>)}</div>}</div><span className={'connection '+(online?'':'offline')}>{online?<Cloud size={15}/>:<WifiOff size={15}/>}<span>{online?cloudStatus:'Offline'}</span></span><button className="icon-button" title="Toggle theme" onClick={()=>setStore(s=>({...s,settings:{...s.settings,theme:s.settings.theme==='dark'?'light':'dark'}}))}>{store.settings.theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button><button
+return <div className="app-shell"><aside className={'sidebar '+(sidebar?'open':'')}><div className="brand"><div className="brand-mark"><span>L</span><i/></div><span>Life<span className="brand-os">OS</span><small>YOUR SPACE, SIMPLIFIED.</small></span><button className="mobile-close icon-button" onClick={()=>setSidebar(false)}><X size={20}/></button></div><div className="workspace-pill"><span className="workspace-icon"><Grid2X2 size={16}/></span><div><strong>Personal workspace</strong><small>Free plan · Your world</small></div><ChevronDown size={15}/></div><nav>{nav.map((n,i)=><div key={n.label}>{n.group&&<div className="nav-group">{n.group}</div>}<button className={'nav-link '+(page===n.label?'active':'')} onClick={()=>{setPage(n.label);setSidebar(false);setQuery('')}}><n.icon size={17} strokeWidth={1.8}/><span>{n.label}</span>{i===1&&<small>{store.tasks.filter(t=>!t.done).length}</small>}</button></div>)}</nav><div className="sidebar-bottom"><div className="sidebar-tip"><div className="tip-icon"><Sparkles size={18}/></div><strong>Make the most of today.</strong><p>A little clarity goes a long way.</p><button onClick={()=>setPage('AI assistant')}>Ask LifeOS <ArrowRight size={13}/></button></div><button
+  className="profile"
+  aria-expanded={accountMenuOpen}
+  onClick={() => {
+    setAccountMenuOpen(value => !value);
+    setNotificationsOpen(false);
+  }}
+><span className="avatar">{user?user[0].toUpperCase():'L'}</span><span><strong>{user?user.split('@')[0]:'Your workspace'}</strong><small>{user?'Connected account':'Local demo mode'}</small></span><MoreHorizontal size={18}/></button></div></aside>{sidebar&&<div className="mobile-overlay" onClick={()=>setSidebar(false)}/>}<div className="main-wrap"><header className="topbar"><div className="topbar-left"><button className="mobile-menu icon-button" onClick={()=>setSidebar(true)}><Menu size={21}/></button><span className="breadcrumb">WORKSPACE</span><ChevronRight size={13}/><span>{page}</span></div><div className="topbar-right"><div className="search-wrap"><Search size={16}/><input aria-label="Search all tasks" placeholder="Search your space..." value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){setPage('My tasks');setFilter('all')}}}/><kbd>⌘ K</kbd>{results.length>0&&page!=='My tasks'&&<div className="search-results">{results.map(t=><button key={t.id} onClick={()=>{setPage('My tasks');setQuery(t.title)}}>{t.title}</button>)}</div>}</div><span className={'connection '+(online?'':'offline')}>{online?<Cloud size={15}/>:<WifiOff size={15}/>}<span>{online?cloudStatus:'Offline'}</span></span><button className="icon-button" title="Toggle theme" onClick={()=>setStore(s=>({...s,settings:{...s.settings,theme:s.settings.theme==='dark'?'light':'dark'}}))}>{store.settings.theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button><button
   className="icon-button bell"
   title="Notifications"
   aria-label={`Notifications: ${notificationCount} pending`}
@@ -530,7 +538,17 @@ return <div className="app-shell"><aside className={'sidebar '+(sidebar?'open':'
 >
   <Bell size={18} />
   {notificationCount > 0 && <i />}
-</button><span className="top-avatar" onClick={()=>setAuth(true)}>{user?user[0].toUpperCase():'L'}</span></div></header>
+</button><button
+  type="button"
+  className="top-avatar"
+  title="Account menu"
+  aria-label="Open account menu"
+  aria-expanded={accountMenuOpen}
+  onClick={() => {
+    setAccountMenuOpen(value => !value);
+    setNotificationsOpen(false);
+  }}
+>{user?user[0].toUpperCase():'L'}</button></div></header>
 {notificationsOpen && (
   <>
     <button
@@ -646,6 +664,76 @@ return <div className="app-shell"><aside className={'sidebar '+(sidebar?'open':'
     </section>
   </>
 )}
+
+{accountMenuOpen && (
+  <>
+    <button
+      type="button"
+      className="account-menu-backdrop"
+      aria-label="Close account menu"
+      onClick={() => setAccountMenuOpen(false)}
+    />
+
+    <div className="account-menu">
+      <div className="account-menu-header">
+        <span className="account-menu-avatar">
+          {user ? user[0].toUpperCase() : 'L'}
+        </span>
+
+        <div>
+          <strong>
+            {user ? user.split('@')[0] : 'LifeOS account'}
+          </strong>
+          <small>{user || 'Not signed in'}</small>
+        </div>
+      </div>
+
+      <div className="account-menu-divider" />
+
+      <button
+        type="button"
+        className="account-menu-item"
+        onClick={() => {
+          setPage('Settings');
+          setAccountMenuOpen(false);
+          setSidebar(false);
+        }}
+      >
+        <Settings size={17} />
+        My account & settings
+        <ChevronRight size={15} />
+      </button>
+
+      <div className="account-menu-divider" />
+
+      <button
+        type="button"
+        className="account-menu-item account-menu-signout"
+        onClick={async () => {
+          if (!supabase) return;
+
+          setAccountMenuOpen(false);
+
+          const { error } = await supabase.auth.signOut();
+
+          if (error) {
+            notify(error.message);
+            return;
+          }
+
+          localStorage.removeItem('lifeos-cloud-loaded');
+          setUser('');
+          setAuth(true);
+          setPage('Overview');
+        }}
+      >
+        <ArrowRight size={17} />
+        Sign out
+      </button>
+    </div>
+  </>
+)}
+
 <main className="content">{page==='Overview'?dashboard:page==='My tasks'?tasksPage:page==='Calendar'?calendarPage():page==='Finances'?financePage:page==='Renewals & care'?carePage:page==='Habits & goals'?habitsPage:page==='Notes'?notesPage:page==='Weekly review'?reviewPage:page==='AI assistant'?aiPage:settingsPage}<footer><span>LifeOS / A little more room to live.</span><span>MADE FOR THE EVERYDAY · V1.0</span></footer></main></div>{toast&&<div className="toast"><Check size={16}/>{toast}{undo&&<button onClick={()=>{setStore(undo);setUndo(null);setToast('Undone')}}>Undo</button>}<button onClick={()=>setToast('')}><X size={14}/></button></div>}{modal&&<div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModal('')}}><div className="modal"><div className="modal-head"><div className="eyebrow">LIFEOS / QUICK CREATE</div><button className="icon-button" onClick={()=>setModal('')}><X size={19}/></button></div><h2>{modal==='task'?'Make it happen.':modal==='entry'?'Add a life record.':modal==='habit'?'Build a new habit.':'Capture a thought.'}</h2>{modal==='task'?<form onSubmit={e=>{e.preventDefault();addTask()}}><label>Task name<input required autoFocus value={taskDraft.title} onChange={e=>setTaskDraft({...taskDraft,title:e.target.value})} placeholder="What needs to get done?"/></label><div className="form-grid"><label>Due date & time<input type="datetime-local" value={taskDraft.due} onChange={e=>setTaskDraft({...taskDraft,due:e.target.value})}/></label><label>Priority<select value={taskDraft.priority} onChange={e=>setTaskDraft({...taskDraft,priority:e.target.value as Priority})}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div><div className="form-grid"><label>Category<input value={taskDraft.category} onChange={e=>setTaskDraft({...taskDraft,category:e.target.value})}/></label><label>Repeat<select value={taskDraft.repeat} onChange={e=>setTaskDraft({...taskDraft,repeat:e.target.value})}><option value="none">Never</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label></div><label>Subtasks (one per line)<textarea rows={3} value={taskDraft.subtasks} onChange={e=>setTaskDraft({...taskDraft,subtasks:e.target.value})} placeholder="Optional checklist..."/></label><button className="primary wide" type="submit">Create task <ArrowRight size={16}/></button></form>:modal==='entry'?<form onSubmit={e=>{e.preventDefault();mutate(s=>({...s,entries:[...s.entries,{...entryDraft,id:uid(),amount:Number(entryDraft.amount)}]}),'Record added');setModal('')}}><label>Name<input required value={entryDraft.title} onChange={e=>setEntryDraft({...entryDraft,title:e.target.value})}/></label><div className="form-grid"><label>Amount (₹)<input type="number" min="0" value={entryDraft.amount} onChange={e=>setEntryDraft({...entryDraft,amount:e.target.value})}/></label><label>Due date<input type="date" value={entryDraft.due} onChange={e=>setEntryDraft({...entryDraft,due:e.target.value})}/></label></div><label>Type<select value={entryDraft.kind} onChange={e=>setEntryDraft({...entryDraft,kind:e.target.value})}>{['Bill','Expense','Subscription','Renewal','Maintenance','Warranty'].map(x=><option key={x}>{x}</option>)}</select></label><button className="primary wide">Save record</button></form>:modal==='habit'?<form onSubmit={e=>{e.preventDefault();if(!habitDraft.trim())return;mutate(s=>({...s,habits:[...s.habits,{id:uid(),title:habitDraft,days:[]}]}));setModal('');setHabitDraft('')}}><label>Habit name<input required autoFocus value={habitDraft} onChange={e=>setHabitDraft(e.target.value)} placeholder="e.g. Read every day"/></label><button className="primary wide">Create habit</button></form>:<form onSubmit={e=>{e.preventDefault();if(!notesDraft.title.trim())return;mutate(s=>({...s,notes:[...s.notes,{id:uid(),...notesDraft}]}));setModal('');setNotesDraft({title:'',body:'',kind:'Note'})}}><label>Title<input required value={notesDraft.title} onChange={e=>setNotesDraft({...notesDraft,title:e.target.value})}/></label><label>Type<select value={notesDraft.kind} onChange={e=>setNotesDraft({...notesDraft,kind:e.target.value})}><option>Note</option><option>Goal</option></select></label><label>Details<textarea rows={5} value={notesDraft.body} onChange={e=>setNotesDraft({...notesDraft,body:e.target.value})}/></label><button className="primary wide">Save</button></form>}</div></div>}{auth&&<div className="auth-screen"><div className="auth-art"><div className="auth-logo"><span className="brand-mark">L</span> LifeOS</div><div className="auth-message"><div className="eyebrow">YOUR LIFE, BEAUTIFULLY ORGANIZED.</div><h1>Make room<br/>for <em>living.</em></h1><p>One calm place for your plans, priorities, and everything in between.</p><div className="auth-benefits">
   <span>
     <Check size={14} />

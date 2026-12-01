@@ -349,3 +349,132 @@
   background: rgba(192, 223, 170, 0.09);
   transform: translateY(-2px);
 }
+
+/* LifeOS account menu */
+
+.account-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.account-menu {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  z-index: 106;
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px;
+  background: #1b2520;
+  border: 1px solid #39473b;
+  border-radius: 14px;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.4);
+  color: #f0f2e9;
+  animation: account-menu-enter 0.18s ease-out;
+}
+
+.account-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+}
+
+.account-menu-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #c0dfaa;
+  color: #1b2520;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 19px;
+}
+
+.account-menu-header > div {
+  min-width: 0;
+}
+
+.account-menu-header strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.account-menu-header small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4px;
+  color: #a0afa2;
+  font-size: 12px;
+}
+
+.account-menu-divider {
+  height: 1px;
+  margin: 6px 0;
+  background: #39473b;
+}
+
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #e8eee4;
+  font-family: "Alata", sans-serif;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.account-menu-item:hover {
+  background: #2b3d30;
+}
+
+.account-menu-item svg:last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.account-menu-signout {
+  color: #e6a8a0;
+}
+
+.account-menu-signout:hover {
+  background: rgba(230, 168, 160, 0.1);
+}
+
+@keyframes account-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .account-menu {
+    top: 65px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu {
+    animation: none;
+  }
+}
